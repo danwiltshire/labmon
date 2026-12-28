@@ -12,6 +12,7 @@ jobs:
   build:
     uses: danwiltshire/github-workflows/.github/workflows/build-image.yml@main
     with:
-      architecture: arm64
+      architecture: amd64
       context: collector
+      file: collector/Dockerfile
     secrets: inherit

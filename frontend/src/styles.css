@@ -14,9 +14,15 @@
   box-sizing: border-box;
 }
 
+html,
 body {
-  min-width: 640px;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   background: #000;
 }
@@ -29,12 +35,13 @@ a {
   --terminal-bright: #ffcc00;
   --terminal-primary: #ffcc00;
   --terminal-dim: #504208;
-  --terminal-core: #2f1e08;
+  --terminal-core: #3F290C;
   --terminal-edge: #241706;
   position: relative;
-  width: 640px;
-  height: 480px;
+  width: min(640px, calc(100vw - 16px));
+  height: min(480px, calc(100dvh - 16px));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 55px minmax(0, 1fr) 50px;
   overflow: hidden;
   color: var(--terminal-primary);
@@ -57,14 +64,28 @@ a {
   white-space: nowrap;
 }
 
-.terminal-rule {
+.update-status-short,
+.sr-only {
   position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.terminal-header::after,
+.terminal-nav::before {
+  content: '';
+  position: absolute;
+  right: 24px;
   left: 24px;
-  bottom: 0;
-  display: block;
-  width: 591px;
   height: 2px;
-  max-width: none;
+  background: var(--terminal-bright);
+}
+
+.terminal-header::after {
+  bottom: 0;
 }
 
 .screen-body,
@@ -73,21 +94,32 @@ a {
 }
 
 .screen-body {
+  min-width: 0;
   overflow: hidden;
 }
 
 .screen-body > router-outlet + * {
   display: block;
+  min-width: 0;
   height: 100%;
 }
 
 .route-screen {
+  width: 100%;
+  min-width: 0;
   height: 100%;
   padding: 15px 24px 0;
+  overflow-y: auto;
 }
 
 .current-screen {
   padding-bottom: 0;
+}
+
+.readout-list,
+.readout-group {
+  width: 100%;
+  min-width: 0;
 }
 
 .readout-group + .readout-group {
@@ -99,6 +131,28 @@ a {
 .history-plot h3 {
   margin: 0;
   font: 400 20px/1 'VT323', monospace;
+  white-space: nowrap;
+}
+
+.readout-group h2,
+.history-group h2 {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 1ch;
+  overflow: hidden;
+}
+
+.section-rule {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.section-rule::before {
+  content: '====================================================================';
+  display: block;
   white-space: nowrap;
 }
 
@@ -122,15 +176,18 @@ a {
 .historical-screen {
   position: relative;
   display: flex;
+  overflow: hidden;
 }
 
 .screen-scroll {
   flex: 1;
+  min-width: 0;
   height: 100%;
   margin: 0;
   padding: 0 20px 18px 0;
   overflow-x: hidden;
   overflow-y: scroll;
+  overscroll-behavior: contain;
   outline: none;
   touch-action: pan-y;
 }
@@ -208,10 +265,32 @@ a {
 }
 
 .terminal-plot {
+  width: 100%;
   margin: 0;
   color: var(--terminal-bright);
   font: 20px/1 'VT323', monospace;
-  white-space: pre;
+}
+
+.plot-row {
+  display: grid;
+  grid-template-columns: 4.5ch minmax(0, 1fr);
+  min-width: 0;
+}
+
+.plot-columns {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.plot-value {
+  white-space: nowrap;
+}
+
+.plot-columns span {
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .terminal-nav {
@@ -222,9 +301,8 @@ a {
   padding: 12px 24px 0;
 }
 
-.terminal-nav .terminal-rule {
+.terminal-nav::before {
   top: 0;
-  bottom: auto;
 }
 
 .terminal-nav a {
@@ -248,12 +326,66 @@ a {
   text-align: center;
 }
 
-@media (max-height: 520px) {
-  :host {
-    place-items: start center;
+@media (max-width: 480px) {
+  .terminal-header {
+    padding-right: 16px;
+    padding-left: 16px;
   }
 
-  .terminal {
-    margin: 10px 0;
+  .terminal-header::after,
+  .terminal-nav::before {
+    right: 16px;
+    left: 16px;
+  }
+
+  .route-screen,
+  .terminal-nav {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .update-status-long {
+    display: none;
+  }
+
+  .update-status-short {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .screen-scroll {
+    padding-right: 0;
+    scrollbar-width: none;
+  }
+
+  .screen-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .scrollbar-cues {
+    display: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .screen-scroll {
+    padding-right: 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .screen-scroll::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .scrollbar-cues {
+    display: none;
   }
 }

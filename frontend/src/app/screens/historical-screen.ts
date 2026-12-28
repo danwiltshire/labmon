@@ -12,7 +12,11 @@ import { DataPoint, SensorCategory } from '../models';
 
 interface Plot {
   readonly name: string;
-  readonly lines: string;
+  readonly rows: readonly {
+    readonly label: string;
+    readonly points: readonly boolean[];
+  }[];
+  readonly hours: readonly string[];
 }
 
 interface HistoricalGroup {
@@ -76,9 +80,14 @@ export class HistoricalScreen implements AfterViewInit {
     });
     const available = buckets.filter((value): value is number => value !== null);
     if (available.length === 0) {
+      const hours = this.hoursFor(endHour, hour);
       return {
         name,
-        lines: ['- - - - -', '- - - - -', '- - - - -', '- - - - -', '- - - - -'].join('\n'),
+        rows: Array.from({ length: 5 }, () => ({
+          label: '-',
+          points: Array.from({ length: 12 }, () => false),
+        })),
+        hours,
       };
     }
 
@@ -86,29 +95,36 @@ export class HistoricalScreen implements AfterViewInit {
     const maximum = Math.max(...available);
     const range = maximum - minimum || 1;
     const grid = Array.from({ length: 5 }, () =>
-      Array.from({ length: 12 }, () => ' '),
+      Array.from({ length: 12 }, () => false),
     );
 
     buckets.forEach((value, index) => {
       if (value !== null) {
         const row = 4 - Math.round(((value - minimum) / range) * 4);
-        grid[row][index] = '*';
+        grid[row][index] = true;
       }
     });
 
-    const lines = grid.map((row, index) => {
+    const rows = grid.map((points, index) => {
       const value = maximum - (range / 4) * index;
-      return `${value.toFixed(1)}  ${row.join('  ')}`;
+      return {
+        label: value.toFixed(1),
+        points,
+      };
     });
-    const hours = Array.from({ length: 12 }, (_, index) => {
-      const time = new Date(endHour - (11 - index) * hour);
-      return time.getUTCHours().toString().padStart(2, '0');
-    });
-    lines.push(`      ${hours.join(' ')}`);
+    const hours = this.hoursFor(endHour, hour);
 
     return {
       name,
-      lines: lines.join('\n'),
+      rows,
+      hours,
     };
+  }
+
+  private hoursFor(endHour: number, hour: number): string[] {
+    return Array.from({ length: 12 }, (_, index) => {
+      const time = new Date(endHour - (11 - index) * hour);
+      return time.getUTCHours().toString().padStart(2, '0');
+    });
   }
 }

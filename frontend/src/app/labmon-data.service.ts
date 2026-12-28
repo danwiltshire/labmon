@@ -64,6 +64,28 @@ export class LabmonDataService {
     return `${days} day${days === 1 ? '' : 's'} ago`;
   });
 
+  readonly compactLatestUpdate = computed(() => {
+    const latest = this.latestTimestamp();
+    if (latest === null) {
+      return '--';
+    }
+
+    const minutes = Math.max(0, Math.floor((this.clock() - latest) / 60_000));
+    if (minutes < 1) {
+      return '-<1m';
+    }
+    if (minutes < 60) {
+      return `-${minutes}m`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+      return `-${hours}h`;
+    }
+
+    return `-${Math.floor(hours / 24)}d`;
+  });
+
   private messageFor(error: unknown, source: string): string {
     if (error instanceof HttpErrorResponse) {
       return `Unable to load ${source}: HTTP ${error.status || 'network error'}.`;

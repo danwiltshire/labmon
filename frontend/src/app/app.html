@@ -1,14 +1,13 @@
 <main class="terminal" [attr.data-theme]="theme">
   <header class="terminal-header">
     <p>Lab Monitor {{ data.version() || 'v?.?.?' }}</p>
-    <p>Last update {{ data.relativeLatestUpdate() }}</p>
-    <img
-      class="terminal-rule"
-      src="assets/header-bottom-border.svg"
-      width="591"
-      height="2"
-      alt=""
-    >
+    <p class="update-status">
+      <span class="update-status-long">Last update {{ data.relativeLatestUpdate() }}</span>
+      <span class="update-status-short" aria-hidden="true">
+        {{ data.compactLatestUpdate() }}
+      </span>
+      <span class="sr-only">Last update {{ data.relativeLatestUpdate() }}</span>
+    </p>
   </header>
 
   <div class="screen-body">
@@ -16,13 +15,6 @@
   </div>
 
   <nav class="terminal-nav" aria-label="Screen navigation">
-    <img
-      class="terminal-rule"
-      src="assets/header-bottom-border.svg"
-      width="591"
-      height="2"
-      alt=""
-    >
     @for (screen of screens; track screen.path) {
       <a [routerLink]="screen.path" routerLinkActive="active">
         {{ screen.key }} {{ screen.label }}

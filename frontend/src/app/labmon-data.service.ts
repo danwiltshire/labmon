@@ -32,13 +32,20 @@ export class LabmonDataService {
       error: (error: unknown) => this.error.set(this.messageFor(error, 'version data')),
     });
 
-    this.http.get<readonly DataPoint[]>('/data.json').subscribe({
-      next: (data) => this.readings.set(data),
-      error: (error: unknown) => this.error.set(this.messageFor(error, 'sensor data')),
-    });
+    const loadData = () =>
+      this.http.get<readonly DataPoint[]>('/data.json').subscribe({
+        next: (data) => this.readings.set(data),
+        error: (error: unknown) =>
+          this.error.set(this.messageFor(error, 'sensor data')),
+      });
 
+    loadData();
+    const dataInterval = window.setInterval(loadData, 60_000);
     const interval = window.setInterval(() => this.clock.set(Date.now()), 30_000);
-    this.destroyRef.onDestroy(() => window.clearInterval(interval));
+    this.destroyRef.onDestroy(() => {
+      window.clearInterval(dataInterval);
+      window.clearInterval(interval);
+    });
   }
 
   readonly relativeLatestUpdate = computed(() => {
@@ -49,7 +56,7 @@ export class LabmonDataService {
 
     const minutes = Math.max(0, Math.floor((this.clock() - latest) / 60_000));
     if (minutes === 0) {
-      return 'Less than a minute ago';
+      return 'now';
     }
     if (minutes < 60) {
       return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;

@@ -1,0 +1,16 @@
+name: Bump Version
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/python-semantic-release.yml
+    with:
+      directory: collector
+      version-toml: |
+        "pyproject.toml:project.version"

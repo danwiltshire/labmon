@@ -1,0 +1,27 @@
+name: Deploy
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    uses: danwiltshire/github-workflows/.github/workflows/build-image.yml@main
+    with:
+      architecture: arm64
+      context: collector
+    secrets: inherit
+
+  # promote-to-prod:
+  #   uses: danwiltshire/github-workflows/.github/workflows/update-gitops-values.yml@main
+  #   needs: build
+  #   secrets: inherit
+  #   with:
+  #     application: ${{ github.event.repository.name }}
+  #     environment: prod
+  #     values: |
+  #       imageTag: "${{ needs.build.outputs.sha-tag }}"

@@ -1,0 +1,12 @@
+[project]
+name = "lab-monitor"
+version = "0.2.0"
+description = "Dashboard for my home lab."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "boto3>=1.45.3",
+    "cryptography>=43",
+    "pysnmp>=7.1.38",
+    "python-json-logger>=4.2.0",
+]

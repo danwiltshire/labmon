@@ -1,0 +1,31 @@
+<section class="route-screen current-screen" aria-label="Current sensor readings">
+  @if (data.error(); as error) {
+    <p class="data-error" role="alert">{{ error }}</p>
+  } @else if (groups().length === 0) {
+    <p class="empty-state">Waiting for sensor data...</p>
+  } @else {
+    <div class="readout-list">
+      @for (group of groups(); track group.category) {
+        <section class="readout-group" [attr.aria-label]="group.category">
+          <h2>
+            {{
+              (group.category === 'Environment' ? '===========' : '=============')
+                + ' '
+                + group.category
+                + ' '
+                + (group.category === 'Environment' ? '===========' : '=============')
+            }}
+          </h2>
+          <dl>
+            @for (reading of group.readings; track reading.name) {
+              <div class="reading-row">
+                <dt>{{ reading.name }}</dt>
+                <dd>{{ reading.value.toFixed(1) }}{{ reading.unit.toLowerCase() }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+  }
+</section>

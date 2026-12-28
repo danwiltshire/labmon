@@ -1,0 +1,32 @@
+<main class="terminal" [attr.data-theme]="theme">
+  <header class="terminal-header">
+    <p>Lab Monitor {{ data.version() || 'v?.?.?' }}</p>
+    <p>Last update {{ data.relativeLatestUpdate() }}</p>
+    <img
+      class="terminal-rule"
+      src="assets/header-bottom-border.svg"
+      width="591"
+      height="2"
+      alt=""
+    >
+  </header>
+
+  <div class="screen-body">
+    <router-outlet />
+  </div>
+
+  <nav class="terminal-nav" aria-label="Screen navigation">
+    <img
+      class="terminal-rule"
+      src="assets/header-bottom-border.svg"
+      width="591"
+      height="2"
+      alt=""
+    >
+    @for (screen of screens; track screen.path) {
+      <a [routerLink]="screen.path" routerLinkActive="active">
+        {{ screen.key }} {{ screen.label }}
+      </a>
+    }
+  </nav>
+</main>

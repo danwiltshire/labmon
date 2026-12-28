@@ -1,0 +1,44 @@
+<section class="route-screen historical-screen" aria-label="Historical sensor readings">
+  <div
+    #scroller
+    class="screen-scroll"
+    [class.at-top]="atTop()"
+    tabindex="0"
+    (scroll)="onScroll($event)"
+  >
+    @if (data.error(); as error) {
+      <p class="data-error" role="alert">{{ error }}</p>
+    } @else if (groups().length === 0) {
+      <p class="empty-state">Waiting for sensor data...</p>
+    } @else {
+      @for (group of groups(); track group.category) {
+        <section class="history-group" [attr.aria-label]="group.category">
+          <h2>
+            {{
+              (group.category === 'Environment' ? '===============' : '==============')
+                + ' '
+                + group.category
+                + ' '
+                + (group.category === 'Environment' ? '===============' : '==============')
+            }}
+          </h2>
+          @for (plot of group.plots; track plot.name) {
+            <article class="history-plot">
+              <h3>{{ plot.name }}</h3>
+              <pre class="terminal-plot" [attr.aria-label]="plot.name + ' readings by hour'">{{ plot.lines }}</pre>
+            </article>
+          }
+        </section>
+      }
+    }
+  </div>
+  <div
+    class="scrollbar-cues"
+    [class.at-top]="atTop()"
+    [class.at-bottom]="atBottom()"
+    aria-hidden="true"
+  >
+    <span class="scrollbar-arrow scrollbar-arrow-top"></span>
+    <span class="scrollbar-arrow scrollbar-arrow-bottom"></span>
+  </div>
+</section>

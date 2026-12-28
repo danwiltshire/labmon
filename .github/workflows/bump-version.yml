@@ -10,7 +10,7 @@ jobs:
     secrets: inherit
     permissions:
       contents: write
-    uses: ./.github/workflows/python-semantic-release.yml
+    uses: danwiltshire/github-workflows/.github/workflows/python-semantic-release.yml@main
     with:
       directory: collector
       version-toml: |

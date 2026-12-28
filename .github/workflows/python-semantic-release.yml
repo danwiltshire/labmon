@@ -48,6 +48,9 @@ jobs:
       - name: Setup | Force release branch to be at workflow sha
         run: git reset --hard "${{ github.sha }}"
 
+      # Will need a UV-specific fix for lockfile updates.
+      # https://python-semantic-release.readthedocs.io/en/stable/configuration/configuration-guides/uv_integration.html
+
       - name: Setup | Generate Python Semantic Release configuration
         env:
           VERSION_TOML: ${{ inputs['version-toml'] }}
@@ -85,10 +88,11 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ steps.release.outputs.tag }}
 
-      - name: Upload | Distribution Artifacts
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.release.outputs.released == 'true'
-        with:
-          name: distribution-artifacts
-          path: ${{ inputs.directory }}/dist
-          if-no-files-found: error
+    # Don't need artifacts right now.
+    #   - name: Upload | Distribution Artifacts
+    #     uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+    #     if: steps.release.outputs.released == 'true'
+    #     with:
+    #       name: distribution-artifacts
+    #       path: ${{ inputs.directory }}/dist
+    #       if-no-files-found: error

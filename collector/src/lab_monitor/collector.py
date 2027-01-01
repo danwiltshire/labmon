@@ -85,7 +85,7 @@ def parse_history(payload: object) -> list[DataPoint]:
 
 
 def load_or_restore_history(bucket: str, key: str) -> list[DataPoint]:
-    LOGGER.info("Loading temperature history from S3")
+    LOGGER.info("TEST TEST TEST Loading temperature history from S3")
     client = boto3.client("s3")
     try:
         response = client.get_object(Bucket=bucket, Key=key)

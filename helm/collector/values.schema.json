@@ -85,7 +85,7 @@
           "type": "string"
         },
         "tag": {
-          "default": "07123bb",
+          "default": "latest",
           "title": "tag",
           "type": "string"
         }
@@ -96,11 +96,38 @@
       ],
       "title": "image",
       "type": "object"
+    },
+    "serviceAccount": {
+      "properties": {
+        "annotations": {
+          "required": [],
+          "title": "annotations",
+          "type": "object"
+        },
+        "create": {
+          "default": true,
+          "title": "create",
+          "type": "boolean"
+        },
+        "name": {
+          "default": "collector",
+          "title": "name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "create",
+        "name",
+        "annotations"
+      ],
+      "title": "serviceAccount",
+      "type": "object"
     }
   },
   "required": [
     "awsSecrets",
-    "image"
+    "image",
+    "serviceAccount"
   ],
   "type": "object"
 }

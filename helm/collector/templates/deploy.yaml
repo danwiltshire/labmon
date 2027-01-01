@@ -23,7 +23,7 @@ spec:
             app.kubernetes.io/component: collector
         spec:
           restartPolicy: Never
-          serviceAccountName: collector
+          serviceAccountName: {{ .Values.serviceAccount.name }}
           containers:
             - name: collector
               image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

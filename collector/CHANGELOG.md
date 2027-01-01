@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.0.10 (2027-01-01)
+
+### Chores
+
+- Ignore lockfile mismatches - due to versioning issue where the lockfile is not updated at the same
+  time as pyproject.toml.
+  ([`411e4bc`](https://github.com/danwiltshire/labmon/commit/411e4bc190f944cbc7825af6740cff5d0c6a570b))
+
+
 ## v1.0.9 (2027-01-01)
 
 ### Chores

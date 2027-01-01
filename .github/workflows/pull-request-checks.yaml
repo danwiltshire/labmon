@@ -15,4 +15,5 @@ jobs:
       architecture: amd64
       context: collector
       file: collector/Dockerfile
+      push: true
     secrets: inherit

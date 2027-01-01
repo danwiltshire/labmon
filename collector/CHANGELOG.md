@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.6 (2027-01-01)
+
+### Chores
+
+- Add promotion step.
+  ([`3873474`](https://github.com/danwiltshire/labmon/commit/38734745d1e55dcc5713ab4e2d1d61e014845149))
+
+
 ## v1.0.5 (2027-01-01)
 
 

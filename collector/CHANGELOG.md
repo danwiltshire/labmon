@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.7 (2027-01-01)
+
+### Chores
+
+- Force release.
+  ([`8b5e4e4`](https://github.com/danwiltshire/labmon/commit/8b5e4e4968320ab7a8bd14d2786d4bec1d7e266a))
+
+
 ## v1.0.6 (2027-01-01)
 
 ### Chores

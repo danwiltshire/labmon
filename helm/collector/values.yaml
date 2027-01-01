@@ -8,4 +8,8 @@ awsSecrets:
     serviceAccount: collector # Created in infrastructure/collector/prod-eu-west-2/main.tf
 image:
   repository: 426576223955.dkr.ecr.eu-west-2.amazonaws.com/labmon
-  tag: "5f5a4d2"
+  tag: latest
+serviceAccount:
+  create: true
+  name: collector
+  annotations: {}

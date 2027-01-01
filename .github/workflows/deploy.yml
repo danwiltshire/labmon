@@ -19,12 +19,12 @@ jobs:
     secrets: inherit
 
   promote-to-prod:
-    uses: danwiltshire/github-workflows/.github/workflows/update-yaml-values.yml@main
+    uses: danwiltshire/github-workflows/.github/workflows/update-gitops-values.yml@main
     needs: build
-    permissions:
-      contents: write
+    secrets: inherit
     with:
-      path: helm/collector/values.yaml
+      application: ${{ github.event.repository.name }}
+      environment: prod
       values: |
         image:
           tag: "${{ needs.build.outputs.sha-tag }}"

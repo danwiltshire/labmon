@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.9 (2027-01-01)
+
+### Chores
+
+- Multi-stage Docker image.
+  ([`da72301`](https://github.com/danwiltshire/labmon/commit/da723014f665b58816937df13d8be941e00cc279))
+
+
 ## v1.0.8 (2027-01-01)
 
 ### Chores

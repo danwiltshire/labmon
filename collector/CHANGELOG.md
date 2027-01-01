@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.4 (2026-12-28)
+
+### Chores
+
+- Push the image on deploy.
+  ([`a89de8d`](https://github.com/danwiltshire/labmon/commit/a89de8d995dc9c9d61bb73f18c9e1619ebff2212))
+
+
 ## v1.0.3 (2026-12-28)
 
 

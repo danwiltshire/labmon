@@ -1,6 +1,6 @@
 [project]
 name = "lab-monitor"
-version = "1.0.9"
+version = "1.0.10"
 description = "Dashboard for my home lab."
 readme = "README.md"
 requires-python = ">=3.14"

@@ -171,8 +171,8 @@ wheels = [
 
 [[package]]
 name = "lab-monitor"
-version = "1.0.5"
-source = { virtual = "." }
+version = "1.0.7"
+source = { editable = "." }
 dependencies = [
     { name = "boto3" },
     { name = "cryptography" },

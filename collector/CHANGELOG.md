@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v1.0.13 (2027-01-01)
+
+### Chores
+
+- Upstream change contract.
+  ([`d71cb7a`](https://github.com/danwiltshire/labmon/commit/d71cb7a40593baba1d1a4ed7f1be7348bf9bfd85))
+
+
 ## v1.0.12 (2027-01-01)
 
 

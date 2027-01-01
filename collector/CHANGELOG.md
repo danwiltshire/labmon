@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v1.0.8 (2027-01-01)
+
+### Chores
+
+- Try centralised values.
+  ([`ac704e3`](https://github.com/danwiltshire/labmon/commit/ac704e33933ce68416b14f75ef499010be9e7507))
+
+- Update YAML values [skip ci]
+  ([`a2ee9a5`](https://github.com/danwiltshire/labmon/commit/a2ee9a580cc7ef766bc99a234bf000041cd838c1))
+
+
 ## v1.0.7 (2027-01-01)
 
 ### Chores

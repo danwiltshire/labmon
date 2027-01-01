@@ -9,4 +9,4 @@ awsSecrets:
 
 image:
   repository: 426576223955.dkr.ecr.eu-west-2.amazonaws.com/labmon
-  tag: 09f845c
+  tag: 07123bb

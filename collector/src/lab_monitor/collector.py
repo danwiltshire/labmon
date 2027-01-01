@@ -3,11 +3,9 @@ import json
 import logging
 import math
 import os
-import tempfile
 import time
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Literal, TypedDict
 
 import boto3
@@ -42,14 +40,6 @@ class DataPoint(TypedDict):
     category: Literal["Environment", "Hardware"]
     value: float
     unit: Literal["C"]
-
-
-def load_history(path: Path) -> list[DataPoint]:
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8") as file:
-        payload = json.load(file)
-    return parse_history(payload)
 
 
 def parse_history(payload: object) -> list[DataPoint]:
@@ -94,31 +84,8 @@ def parse_history(payload: object) -> list[DataPoint]:
     return data_points
 
 
-def write_history(path: Path, data_points: list[DataPoint]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=path.parent, delete=False
-        ) as file:
-            temporary_path = Path(file.name)
-            json.dump(data_points, file, allow_nan=False)
-            file.write("\n")
-        temporary_path.chmod(0o644)
-        os.replace(temporary_path, path)
-    finally:
-        if temporary_path is not None:
-            temporary_path.unlink(missing_ok=True)
-
-
-def load_or_restore_history(path: Path, bucket: str, key: str) -> list[DataPoint]:
-    if path.exists():
-        LOGGER.info("Loading local temperature history")
-        data_points = load_history(path)
-        LOGGER.info("Loaded %d local data point(s)", len(data_points))
-        return data_points
-
-    LOGGER.info("Local history not found; loading history from S3")
+def load_or_restore_history(bucket: str, key: str) -> list[DataPoint]:
+    LOGGER.info("Loading temperature history from S3")
     client = boto3.client("s3")
     try:
         response = client.get_object(Bucket=bucket, Key=key)
@@ -133,20 +100,21 @@ def load_or_restore_history(path: Path, bucket: str, key: str) -> list[DataPoint
     return data_points
 
 
-def save_and_upload_history(
-    path: Path, bucket: str, key: str, data_points: list[DataPoint]
-) -> None:
-    LOGGER.info("Saving %d data point(s) locally", len(data_points))
-    write_history(path, data_points)
+def serialize_history(data_points: list[DataPoint]) -> bytes:
+    return (json.dumps(data_points, allow_nan=False) + "\n").encode()
+
+
+def save_and_upload_history(bucket: str, key: str, data_points: list[DataPoint]) -> None:
+    LOGGER.info("Serializing %d data point(s)", len(data_points))
+    payload = serialize_history(data_points)
     LOGGER.info("Uploading temperature history to S3")
-    with path.open("rb") as file:
-        boto3.client("s3").put_object(
-            Bucket=bucket,
-            Key=key,
-            Body=file,
-            ContentType="application/json",
-            CacheControl="public, max-age=0, s-maxage=60",
-        )
+    boto3.client("s3").put_object(
+        Bucket=bucket,
+        Key=key,
+        Body=payload,
+        ContentType="application/json",
+        CacheControl="public, max-age=0, s-maxage=60",
+    )
     LOGGER.info("Temperature history uploaded to S3")
 
 
@@ -208,14 +176,13 @@ def main() -> None:
     configure_logging()
     LOGGER.info("Starting temperature collection")
 
-    path = Path(os.environ.get("LAB_DATA_PATH", "data.json"))
     bucket = os.environ["S3_BUCKET"]
     key = os.environ["S3_KEY"]
 
     if not bucket.strip() or not key.strip():
         raise ValueError("S3_BUCKET and S3_KEY must not be empty")
 
-    historic_data_points = load_or_restore_history(path, bucket, key)
+    historic_data_points = load_or_restore_history(bucket, key)
 
     current_data_points = asyncio.run(collect_sample())
 
@@ -227,7 +194,7 @@ def main() -> None:
     updated = retain_recent([*historic_data_points, *current_data_points], now)
 
     LOGGER.info("Retained %d data point(s) after expiry", len(updated))
-    save_and_upload_history(path, bucket, key, updated)
+    save_and_upload_history(bucket, key, updated)
     LOGGER.info("Temperature collection completed")
 
 

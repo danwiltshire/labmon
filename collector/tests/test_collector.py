@@ -2,22 +2,20 @@ import asyncio
 import io
 import json
 import logging
-import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
 from botocore.exceptions import ClientError
 
 from lab_monitor.collector import (
     collect_sample,
-    load_history,
     load_or_restore_history,
     main,
+    parse_history,
     retain_recent,
     save_and_upload_history,
-    write_history,
+    serialize_history,
 )
 
 
@@ -38,44 +36,34 @@ def data_point(
 
 
 class CollectorTests(unittest.TestCase):
-    def _run_collector(self, path: Path, bucket: str = "bucket", key: str = "data.json"):
+    def _run_collector(self, bucket: str = "bucket", key: str = "data.json"):
         with patch.dict(
             "os.environ",
             {
-                "LAB_DATA_PATH": str(path),
                 "S3_BUCKET": bucket,
                 "S3_KEY": key,
             },
         ):
             main()
 
-    def test_write_and_load_flat_data_points(self):
+    def test_serialize_flat_data_points(self):
         point = data_point()
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "data.json"
-            write_history(path, [point])
+        payload = serialize_history([point])
 
-            self.assertEqual(load_history(path), [point])
-            self.assertIsInstance(json.loads(path.read_text()), list)
-            self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+        self.assertIsInstance(json.loads(payload), list)
+        self.assertTrue(payload.endswith(b"\n"))
+        self.assertEqual(parse_history(json.loads(payload)), [point])
 
     def test_history_rejects_old_wrapped_format(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "data.json"
-            path.write_text(json.dumps({"version": 1, "samples": []}), encoding="utf-8")
-
-            with self.assertRaisesRegex(ValueError, "flat JSON array"):
-                load_history(path)
+        with self.assertRaisesRegex(ValueError, "flat JSON array"):
+            parse_history({"version": 1, "samples": []})
 
     def test_history_rejects_invalid_data_point(self):
         point = data_point()
         point["extra"] = "not allowed"
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "data.json"
-            path.write_text(json.dumps([point]), encoding="utf-8")
 
-            with self.assertRaisesRegex(ValueError, "Invalid temperature data point"):
-                load_history(path)
+        with self.assertRaisesRegex(ValueError, "Invalid temperature data point"):
+            parse_history([point])
 
     def test_retains_one_week_of_data_points(self):
         now = datetime(2026, 12, 18, tzinfo=UTC)
@@ -87,28 +75,16 @@ class CollectorTests(unittest.TestCase):
 
         self.assertEqual(retain_recent(points, now), points[1:])
 
-    def test_load_prefers_existing_local_history(self):
-        point = data_point()
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "data.json"
-            write_history(path, [point])
-
-            with patch("lab_monitor.collector.boto3.client") as client:
-                self.assertEqual(load_or_restore_history(path, "bucket", "data.json"), [point])
-
-            client.assert_not_called()
-
     def test_load_restores_flat_remote_history_and_closes_body(self):
         point = data_point()
         body = io.BytesIO(json.dumps([point]).encode())
         client = Mock()
         client.get_object.return_value = {"Body": body}
 
-        with tempfile.TemporaryDirectory() as directory, patch(
+        with patch(
             "lab_monitor.collector.boto3.client", return_value=client
         ):
-            path = Path(directory) / "data.json"
-            self.assertEqual(load_or_restore_history(path, "bucket", "data.json"), [point])
+            self.assertEqual(load_or_restore_history("bucket", "data.json"), [point])
 
         client.get_object.assert_called_once_with(Bucket="bucket", Key="data.json")
         self.assertTrue(body.closed)
@@ -119,11 +95,11 @@ class CollectorTests(unittest.TestCase):
             {"Error": {"Code": "NoSuchKey", "Message": "missing"}}, "GetObject"
         )
 
-        with tempfile.TemporaryDirectory() as directory, patch(
+        with patch(
             "lab_monitor.collector.boto3.client", return_value=client
         ):
             self.assertEqual(
-                load_or_restore_history(Path(directory) / "data.json", "bucket", "data.json"),
+                load_or_restore_history("bucket", "data.json"),
                 [],
             )
 
@@ -134,32 +110,24 @@ class CollectorTests(unittest.TestCase):
 
         def put_object(**kwargs):
             uploaded.update(kwargs)
-            uploaded["Body"] = json.load(kwargs["Body"])
+            uploaded["Body"] = json.loads(kwargs["Body"])
 
         client.put_object.side_effect = put_object
-        with tempfile.TemporaryDirectory() as directory, patch(
-            "lab_monitor.collector.boto3.client", return_value=client
-        ):
-            save_and_upload_history(
-                Path(directory) / "data.json", "bucket", "data.json", [point]
-            )
+        with patch("lab_monitor.collector.boto3.client", return_value=client):
+            save_and_upload_history("bucket", "data.json", [point])
 
         self.assertEqual(uploaded["Body"], [point])
         self.assertEqual(uploaded["ContentType"], "application/json")
         self.assertEqual(uploaded["CacheControl"], "public, max-age=0, s-maxage=60")
 
-    def test_upload_failure_preserves_local_history(self):
+    def test_upload_failure_is_propagated(self):
         point = data_point()
         client = Mock()
         client.put_object.side_effect = RuntimeError("upload failed")
 
-        with tempfile.TemporaryDirectory() as directory, patch(
-            "lab_monitor.collector.boto3.client", return_value=client
-        ):
-            path = Path(directory) / "data.json"
+        with patch("lab_monitor.collector.boto3.client", return_value=client):
             with self.assertRaisesRegex(RuntimeError, "upload failed"):
-                save_and_upload_history(path, "bucket", "data.json", [point])
-            self.assertEqual(load_history(path), [point])
+                save_and_upload_history("bucket", "data.json", [point])
 
     def test_collection_builds_flat_named_readings(self):
         with (
@@ -205,50 +173,46 @@ class CollectorTests(unittest.TestCase):
         old = data_point(datetime.now(UTC) - timedelta(days=8))
         current = data_point(datetime.now(UTC), value=18.0)
 
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "data.json"
-            write_history(path, [old])
-            uploaded = {}
-            client = Mock()
-            client.put_object.side_effect = (
-                lambda **kwargs: uploaded.update(Body=json.load(kwargs["Body"]))
-            )
+        uploaded = {}
+        client = Mock()
+        client.get_object.return_value = {
+            "Body": io.BytesIO(json.dumps([old]).encode())
+        }
+        client.put_object.side_effect = (
+            lambda **kwargs: uploaded.update(Body=json.loads(kwargs["Body"]))
+        )
 
-            with (
-                patch(
-                    "lab_monitor.collector.collect_sample",
-                    new_callable=AsyncMock,
-                    return_value=[current],
-                ) as collect,
-                patch("lab_monitor.collector.boto3.client", return_value=client),
-            ):
-                self._run_collector(path)
+        with (
+            patch(
+                "lab_monitor.collector.collect_sample",
+                new_callable=AsyncMock,
+                return_value=[current],
+            ) as collect,
+            patch("lab_monitor.collector.boto3.client", return_value=client),
+        ):
+            self._run_collector()
 
-            collect.assert_awaited_once()
-            self.assertEqual(load_history(path), [current])
-            self.assertEqual(uploaded["Body"], [current])
+        collect.assert_awaited_once()
+        self.assertEqual(uploaded["Body"], [current])
 
     def test_main_does_not_upload_when_all_sources_fail(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "data.json"
-            client = Mock()
-            with (
-                patch(
-                    "lab_monitor.collector.load_or_restore_history",
-                    return_value=[],
-                ),
-                patch(
-                    "lab_monitor.collector.collect_sample",
-                    new_callable=AsyncMock,
-                    return_value=[],
-                ),
-                patch("lab_monitor.collector.boto3.client", return_value=client),
-                self.assertRaisesRegex(RuntimeError, "All temperature collection failed"),
-            ):
-                self._run_collector(path)
+        client = Mock()
+        with (
+            patch(
+                "lab_monitor.collector.load_or_restore_history",
+                return_value=[],
+            ),
+            patch(
+                "lab_monitor.collector.collect_sample",
+                new_callable=AsyncMock,
+                return_value=[],
+            ),
+            patch("lab_monitor.collector.boto3.client", return_value=client),
+            self.assertRaisesRegex(RuntimeError, "All temperature collection failed"),
+        ):
+            self._run_collector()
 
-            client.put_object.assert_not_called()
-            self.assertFalse(path.exists())
+        client.put_object.assert_not_called()
 
     def test_main_configures_json_logging(self):
         output = io.StringIO()

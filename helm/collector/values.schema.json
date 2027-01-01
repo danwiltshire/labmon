@@ -85,7 +85,7 @@
           "type": "string"
         },
         "tag": {
-          "default": "09f845c",
+          "default": "07123bb",
           "title": "tag",
           "type": "string"
         }

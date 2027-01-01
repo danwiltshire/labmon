@@ -31,9 +31,8 @@ Copy `.env.example` to `.env` and configure:
 - `S3_BUCKET`
 - `S3_KEY`
 
-`LAB_DATA_PATH` is optional and defaults to `data.json`. AWS credentials and
-region are read through the standard boto3 credential and region provider
-chains.
+AWS credentials and region are read through the standard boto3 credential and
+region provider chains.
 
 ## Run
 
@@ -43,10 +42,11 @@ The sole application entrypoint is:
 uv run --env-file .env python -m lab_monitor.collector
 ```
 
-The process performs one collection run and exits. A failed source is recorded
-as unavailable if another source succeeds. If every source fails, or a local or
-S3 history is invalid, the process exits unsuccessfully without uploading a new
-history.
+The process performs one collection run and exits. Each run loads the existing
+history from S3, builds the updated JSON payload in memory, and uploads it back
+to S3 without using local storage. A failed source is recorded as unavailable
+if another source succeeds. If every source fails, or the S3 history is invalid,
+the process exits unsuccessfully without uploading a new history.
 
 ## Docker
 
@@ -62,9 +62,8 @@ Pass configuration at runtime without copying `.env` into the image:
 docker run --rm --env-file .env labmon-collector
 ```
 
-The container CMD runs the same one-shot collector entrypoint. Mount persistent
-storage at `LAB_DATA_PATH` when retaining the local history between scheduled
-container runs.
+The container CMD runs the same one-shot collector entrypoint. No persistent
+volume is required because S3 is the history's source of truth.
 
 ## Tests
 

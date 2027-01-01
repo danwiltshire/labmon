@@ -1,0 +1,14 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python-generated files, if schema tooling uses Python
+__pycache__/
+*.pyc
+
+# Packaged charts
+*.tgz
+
+# Downloaded Helm dependencies inside consuming charts
+**/charts/*.tgz

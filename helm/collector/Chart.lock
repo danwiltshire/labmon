@@ -1,0 +1,6 @@
+dependencies:
+- name: aws-secrets
+  repository: oci://ghcr.io/danwiltshire/charts
+  version: 0.1.4
+digest: sha256:e38fe7e05a69b282755bc40a2517c86b47106db52a0473b4ed61aba0cd456da7
+generated: "2027-01-01T14:44:42.25636Z"

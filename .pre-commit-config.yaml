@@ -13,3 +13,13 @@ repos:
           - --quiet
           - --compact
       - id: checkov_secrets
+
+  - repo: https://github.com/dadav/helm-schema
+    rev: 0.25.0
+    hooks:
+      - id: helm-schema
+        pass_filenames: false
+        args:
+          - --chart-search-root=helm
+          - --add-schema-reference
+          - --skip-auto-generation=additionalProperties

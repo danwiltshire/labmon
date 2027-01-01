@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=values.schema.json
+
+awsSecrets:
+  - json: true
+    label: endpoints
+    region: eu-west-2
+    secretName: /workload/lab-monitor/prod/endpoints
+    serviceAccount: collector  # Created in infrastructure/collector/prod-eu-west-2/main.tf
+
+image:
+  repository: 426576223955.dkr.ecr.eu-west-2.amazonaws.com/labmon
+  tag: 09f845c

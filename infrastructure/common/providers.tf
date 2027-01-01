@@ -12,6 +12,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "6.75.0"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "3.6.0"
+    }
   }
 }
 
@@ -25,12 +29,21 @@ provider "aws" {
   }
 }
 
-provider "aws" {
-  profile = "admin"
-  region  = "us-east-1"
-  alias   = "prod_us_east_1"
+ephemeral "aws_secretsmanager_secret_version" "kubernetes_provisioner" {
+  provider = aws.prod_eu_west_2
 
-  default_tags {
-    tags = local.default_tags
-  }
+  secret_id = "/automation-credentials/kubernetes/frm/k3s/tofu-provisioner"
+}
+
+locals {
+  kubernetes_provisioner = jsondecode(
+    ephemeral.aws_secretsmanager_secret_version.kubernetes_provisioner.secret_string
+  )
+}
+
+provider "kubernetes" {
+  alias                  = "prod_frm"
+  host                   = local.kubernetes_provisioner.host
+  token                  = local.kubernetes_provisioner.token
+  cluster_ca_certificate = local.kubernetes_provisioner.cluster_ca_certificate
 }

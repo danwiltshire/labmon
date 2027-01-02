@@ -1,15 +1,10 @@
 # yaml-language-server: $schema=values.schema.json
-
-awsSecrets:
-  - json: true
-    label: endpoints
-    region: eu-west-2
-    secretName: /workload/lab-monitor/prod/endpoints
-    serviceAccount: collector # Created in infrastructure/collector/prod-eu-west-2/main.tf
-image:
-  repository: 426576223955.dkr.ecr.eu-west-2.amazonaws.com/labmon
-  tag: latest
-serviceAccount:
-  create: true
+cron-job:
+  concurrencyPolicy: Forbid
+  image: 426576223955.dkr.ecr.eu-west-2.amazonaws.com/labmon:latest
   name: collector
-  annotations: {}
+  schedule: "* * * * *" # Every 1 minute
+  awsSecretsManager:
+    - name: endpoints
+      region: eu-west-2
+      secretName: /workload/lab-monitor/prod/endpoints

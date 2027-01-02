@@ -4,6 +4,6 @@ description: A Helm chart for the labmon collector app.
 type: application
 version: 0.1.0
 dependencies:
-  - name: aws-secrets
-    version: 0.1.4
+  - name: cron-job
+    version: 0.1.0
     repository: oci://ghcr.io/danwiltshire/charts

@@ -1,19 +1,19 @@
-name: Bump Version
+# name: Bump Version
 
-on:
-  push:
-    branches:
-      - main
+# on:
+#   push:
+#     branches:
+#       - main
 
-permissions: {}
+# permissions: {}
 
-jobs:
-  release:
-    secrets: inherit
-    permissions:
-      contents: write
-    uses: danwiltshire/github-workflows/.github/workflows/python-semantic-release.yml@main
-    with:
-      directory: collector
-      version-toml: |
-        "pyproject.toml:project.version"
+# jobs:
+#   release:
+#     secrets: inherit
+#     permissions:
+#       contents: write
+#     uses: danwiltshire/github-workflows/.github/workflows/python-semantic-release.yml@main
+#     with:
+#       directory: collector
+#       version-toml: |
+#         "pyproject.toml:project.version"

@@ -1,6 +1,6 @@
 dependencies:
 - name: cron-job
   repository: oci://ghcr.io/danwiltshire/charts
-  version: 0.1.1
-digest: sha256:f036395af250ade957f73b69e6e0fbab11439ab017c593220000a9635a5ac2bb
-generated: "2027-01-02T15:36:39.743567Z"
+  version: 0.1.2
+digest: sha256:2d8eb7c2a7498ddfda181e84ecc0e7a4f8334aaa4b34a44e25ebbf8338c884f1
+generated: "2027-01-02T16:09:41.777322Z"

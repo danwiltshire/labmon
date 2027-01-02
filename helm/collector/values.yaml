@@ -2,7 +2,7 @@
 cron-job:
   concurrencyPolicy: Forbid
   image:
-    repository: 426576223955.dkr.ecr.eu-west-2.amazonaws.com
+    repository: 426576223955.dkr.ecr.eu-west-2.amazonaws.com/labmon
     tag: latest
   name: collector
   schedule: "* * * * *" # Every 1 minute
